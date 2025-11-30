@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>OzoneAI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      width: 340px;
+      height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: #0a0a0a;
+      color: #fafafa;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      border-radius: 16px;
+    }
+    .header {
+      padding: 14px 16px;
+      border-bottom: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+      border-radius: 16px 16px 0 0;
+    }
+    .logo {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+    .logo img { width: 26px; height: 26px; border-radius: 8px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: #fff;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.3); }
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #0a0a0a;
+    }
+    .message {
+      display: flex;
+      gap: 10px;
+      max-width: 100%;
+    }
+    .message.user { flex-direction: row-reverse; }
+    .message-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .message.assistant .message-avatar { background: linear-gradient(135deg, #ff7a00, #ff9500); color: #fff; }
+    .message.user .message-avatar { background: #333; color: #fff; }
+    .message-content {
+      flex: 1;
+      background: #151515;
+      border: 1px solid #252525;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      color: #e0e0e0;
+    }
+    .message.user .message-content {
+      background: linear-gradient(135deg, #ff7a00, #ff9500);
+      border-color: #ff7a00;
+      color: #fff;
+    }
+    .message-image-preview {
+      margin-bottom: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 100%;
+      background: #111;
+    }
+    .message-image-preview img {
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+    }
+    .message-time {
+      font-size: 10px;
+      color: #666;
+      margin-top: 6px;
+    }
+    .message.user .message-time { color: rgba(255,255,255,0.7); }
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #666;
+    }
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff7a00, #ff9500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(255,122,0,0.3);
+    }
+    .empty-icon svg { width: 28px; height: 28px; color: #fff; }
+    .empty-state h3 { font-size: 15px; margin-bottom: 8px; color: #fff; font-weight: 600; }
+    .empty-state p { font-size: 12px; line-height: 1.6; color: #888; }
+    .empty-hint {
+      font-size: 11px;
+      color: #ff7a00;
+      background: rgba(255,122,0,0.1);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,122,0,0.2);
+      margin-top: 14px;
+    }
+    .input-container {
+      padding: 12px 14px 14px;
+      border-top: 1px solid #1a1a1a;
+      background: #111;
+      border-radius: 0 0 16px 16px;
+    }
+    .input-wrapper {
+      background: #1a1a1a;
+      border: 2px solid #252525;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .input-wrapper:focus-within { border-color: #ff7a00; box-shadow: 0 0 0 3px rgba(255,122,0,0.15); }
+    .input-wrapper.drag-over { border-color: #ff7a00; background: rgba(255,122,0,0.1); }
+    .input-wrapper textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+      resize: none;
+      max-height: 80px;
+      line-height: 1.4;
+    }
+    .input-wrapper textarea::placeholder { color: #666; }
+    .send-btn {
+      background: linear-gradient(135deg, #ff7a00, #ff9500);
+      border: none;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(255,122,0,0.3);
+    }
+    .send-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,122,0,0.4); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .typing-indicator { display: flex; gap: 5px; padding: 8px 0; }
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff7a00;
+      animation: typing 1.4s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-8px); opacity: 1; }
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <img src="icons/icon128.png" alt="Ozone" />
+      OzoneAI
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="newChatBtn" title="New chat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+      <button class="icon-btn" id="historyBtn" title="History">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="messages-container" id="messagesContainer">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <h3>Drag, Drop & Analyze</h3>
+      <p>Select text on any page and click extension,<br>or drag content directly here</p>
+      <div class="empty-hint">✨ Auto-sends on drop</div>
+    </div>
+  </div>
+
+  <div class="input-container">
+    <div class="input-wrapper" id="dropZone">
+      <textarea 
+        id="messageInput" 
+        placeholder="Drop content or type here..."
+        rows="1"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
